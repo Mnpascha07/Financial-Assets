@@ -93,6 +93,12 @@ def add_transaction(transactions):
     save_transactions(transactions)
     print("Saved to file.")
 
+def check_holdings(transactions):
+    p = Portfolio(transactions)
+    h = p.holdings()
+    print("\nHoldings:")
+    for symbol, shares in h.items():
+        print(symbol, shares)
 
 def view_transactions(transactions):
     p = Portfolio(transactions)
@@ -123,7 +129,8 @@ def main():
         print("\n--- Finance Tracker ---")
         print("1 Add transaction")
         print("2 View transactions")
-        print("3 Quit")
+        print("3 View Holdings")
+        print("4 Quit")
 
         choice = input("Choose: ").strip()
 
@@ -132,6 +139,8 @@ def main():
         elif choice == "2":
             view_transactions(transactions)
         elif choice == "3":
+            check_holdings(transactions)
+        elif choice == "4":
             print("Goodbye.")
             break
         else:
