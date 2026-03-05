@@ -1,0 +1,140 @@
+import json
+from datetime import datetime
+
+FILE_NAME = "transactions.json"
+
+
+class Transaction:
+    def __init__(self, kind, symbol, shares, price, timestamp=None):
+        self.kind = kind
+        self.symbol = symbol
+        self.shares = float(shares)
+        self.price = float(price)
+
+        # If timestamp not provided, set it to current time
+        if timestamp is None:
+            self.timestamp = datetime.now().isoformat(timespec="seconds")
+        else:
+            self.timestamp = timestamp
+
+    def total_value(self):
+        return self.shares * self.price
+
+    def to_dict(self):
+        """Convert Transaction object -> plain dict (JSON-safe)."""
+        return {
+            "kind": self.kind,
+            "symbol": self.symbol,
+            "shares": self.shares,
+            "price": self.price,
+            "timestamp": self.timestamp
+        }
+
+    @classmethod
+    def from_dict(cls, data):
+        """Convert plain dict -> Transaction object."""
+        return cls(
+            data["kind"],
+            data["symbol"],
+            data["shares"],
+            data["price"],
+            data.get("timestamp")  # safe if older files have no timestamp
+        )
+
+
+def load_transactions():
+    """Load from JSON file -> return list[Transaction]."""
+    try:
+        with open(FILE_NAME, "r") as f:
+            data = json.load(f)  # list of dicts
+            return [Transaction.from_dict(item) for item in data]
+    except FileNotFoundError:
+        return []
+    except json.JSONDecodeError:
+        # If the file exists but is empty/corrupted, start fresh
+        return []
+
+
+def save_transactions(transactions):
+    """Save list[Transaction] -> JSON file."""
+    with open(FILE_NAME, "w") as f:
+        data = [t.to_dict() for t in transactions]
+        json.dump(data, f, indent=2)
+
+
+def prompt_float(message):
+    """Keep asking until user enters a valid float."""
+    while True:
+        raw = input(message).strip()
+        try:
+            return float(raw)
+        except ValueError:
+            print("Please enter a valid number.")
+
+
+def prompt_kind():
+    """Keep asking until user enters buy or sell."""
+    while True:
+        kind = input("Type (buy or sell): ").strip().lower()
+        if kind in ("buy", "sell"):
+            return kind
+        print("Please type 'buy' or 'sell'.")
+
+
+def add_transaction(transactions):
+    kind = prompt_kind()
+    symbol = input("Symbol (like AAPL): ").strip().upper()
+    shares = prompt_float("Shares: ")
+    price = prompt_float("Price per share: ")
+
+    t = Transaction(kind, symbol, shares, price)
+    transactions.append(t)
+    save_transactions(transactions)
+    print("Saved to file.")
+
+
+def view_transactions(transactions):
+    if len(transactions) == 0:
+        print("No transactions yet.")
+        return
+
+    print("\nTransactions:")
+    for i, t in enumerate(transactions):
+        print(
+            f"{i}: {t.timestamp} | {t.kind.upper():4} | {t.symbol:5} | "
+            f"{t.shares} @ {t.price} | total={t.total_value():.2f}"
+        )
+
+    # Simple useful calculation: total spent on buys
+    total_buys = 0.0
+    for t in transactions:
+        if t.kind.lower() == "buy":
+            total_buys += t.total_value()
+
+    print(f"\nTotal spent on buys: {total_buys:.2f}")
+
+
+def main():
+    transactions = load_transactions()
+
+    while True:
+        print("\n--- Finance Tracker ---")
+        print("1 Add transaction")
+        print("2 View transactions")
+        print("3 Quit")
+
+        choice = input("Choose: ").strip()
+
+        if choice == "1":
+            add_transaction(transactions)
+        elif choice == "2":
+            view_transactions(transactions)
+        elif choice == "3":
+            print("Goodbye.")
+            break
+        else:
+            print("Invalid choice.")
+
+
+if __name__ == "__main__":
+    main()
