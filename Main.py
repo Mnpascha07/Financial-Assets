@@ -130,7 +130,8 @@ def main():
         print("1 Add transaction")
         print("2 View transactions")
         print("3 View Holdings")
-        print("4 Quit")
+        print("4 View Positions")
+        print("5 Quit")
 
         choice = input("Choose: ").strip()
 
@@ -141,6 +142,20 @@ def main():
         elif choice == "3":
             check_holdings(transactions)
         elif choice == "4":
+            p = Portfolio(transactions)
+            positions = p.positions()
+
+            print("\nPositions:")
+            if not positions:
+                print("none")
+            else:
+                for symbol, info in positions.items():
+                    print(
+                        f"{symbol}: shares = {info['shares']},"
+                        f"avg_cost = {info['avg_cost']:.2f}"
+                        f"cost_basis = {info['cost']:.2f}"
+                    )
+        elif choice == "5":
             print("Goodbye.")
             break
         else:
