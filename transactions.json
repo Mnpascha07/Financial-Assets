@@ -5,5 +5,12 @@
     "shares": 5.0,
     "price": 69.75,
     "timestamp": "2026-03-04T17:03:34"
+  },
+  {
+    "kind": "buy",
+    "symbol": "VOO",
+    "shares": 2.0,
+    "price": 19.75,
+    "timestamp": "2026-03-04T17:11:16"
   }
 ]

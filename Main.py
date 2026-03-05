@@ -1,5 +1,6 @@
 import json
 from datetime import datetime
+from portfolio import Portfolio
 
 FILE_NAME = "transactions.json"
 
@@ -94,11 +95,12 @@ def add_transaction(transactions):
 
 
 def view_transactions(transactions):
+    p = Portfolio(transactions)
     if len(transactions) == 0:
         print("No transactions yet.")
         return
 
-    print("\nTransactions:")
+    print(f"\nPortfolio loaded with {len(p.transactions)} transactions:")
     for i, t in enumerate(transactions):
         print(
             f"{i}: {t.timestamp} | {t.kind.upper():4} | {t.symbol:5} | "
