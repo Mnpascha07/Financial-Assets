@@ -64,3 +64,22 @@ class Portfolio:
             pos[symbol]["avg_cost"] = (c / s) if s > 0 else 0.0
 
         return pos
+    
+    def realized_gain(self):
+        realized = 0.0
+        pos = {}
+
+        for t in self.transactions:
+            symbol = t.symbol
+            shares = float(t.shares)
+            price = float(t.price)
+            kind = t.kind.strip().lower()
+
+            if symbol not in pos:
+                pos[symbol] = {"shares": 0.0, "cost": 0.0}
+            
+            if kind == "buy":
+                pos[symbol]["shares"] += shares
+
+        return realized
+                            

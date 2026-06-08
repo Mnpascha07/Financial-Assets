@@ -1,6 +1,7 @@
 import json
 from datetime import datetime
 from portfolio import Portfolio
+from database import create_tables, add_transaction_to_db, load_transactions_from_db, add_existing_transaction_to_db
 
 FILE_NAME = "transactions.json"
 
@@ -88,10 +89,12 @@ def add_transaction(transactions):
     shares = prompt_float("Shares: ")
     price = prompt_float("Price per share: ")
 
-    t = Transaction(kind, symbol, shares, price)
-    transactions.append(t)
-    save_transactions(transactions)
-    print("Saved to file.")
+    add_transaction_to_db(kind, symbol, shares, price)
+
+    transactions.clear()
+    transactions.extend(load_transactions_from_db(Transaction))
+
+    print("Saved to database.")
 
 def check_holdings(transactions):
     p = Portfolio(transactions)
@@ -110,7 +113,7 @@ def view_transactions(transactions):
     for i, t in enumerate(transactions):
         print(
             f"{i}: {t.timestamp} | {t.kind.upper():4} | {t.symbol:5} | "
-            f"{t.shares} @ {t.price} | total={t.total_value():.2f}"
+            f"{t.shares} @ {t.price} | total = {t.total_value():.2f}"
         )
 
     # Simple useful calculation: total spent on buys
@@ -121,9 +124,23 @@ def view_transactions(transactions):
 
     print(f"\nTotal spent on buys: {total_buys:.2f}")
 
+def migrate_json_to_db():
+    old_transactions = load_transactions()
+
+    for t in old_transactions:
+        add_existing_transaction_to_db(
+            t.kind,
+            t.symbol,
+            t.shares,
+            t.price,
+            t.timestamp
+        )
+
+    print(f"Migrated {len(old_transactions)} transactions from JSON to database.")
 
 def main():
-    transactions = load_transactions()
+    create_tables()
+    transactions = load_transactions_from_db(Transaction)
 
     while True:
         print("\n--- Finance Tracker ---")
@@ -132,6 +149,7 @@ def main():
         print("3 View Holdings")
         print("4 View Positions")
         print("5 Quit")
+        print("6 Migrate json transactions")
 
         choice = input("Choose: ").strip()
 
@@ -151,13 +169,17 @@ def main():
             else:
                 for symbol, info in positions.items():
                     print(
-                        f"{symbol}: shares = {info['shares']},"
-                        f"avg_cost = {info['avg_cost']:.2f}"
-                        f"cost_basis = {info['cost']:.2f}"
+                        f"{symbol}: shares = {info['shares']}, "
+                        f"avg_cost = {info['avg_cost']:.2f} "
+                        f"cost_basis = {info['cost']:.2f} "
                     )
         elif choice == "5":
             print("Goodbye.")
             break
+        elif choice == "6":
+            migrate_json_to_db()
+            transactions.clear()
+            transactions.extend(load_transactions_from_db(Transaction))
         else:
             print("Invalid choice.")
 
